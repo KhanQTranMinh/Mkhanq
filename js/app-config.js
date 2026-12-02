@@ -288,11 +288,11 @@ window.LazerApp = {
     this.loadStaticSettings();
     this.syncActiveAlbum(false);
 
-    if (this.state.avatarUrl) {
-      this.state.avatarUrl = await resolveMediaUrl(this.state.avatarUrl);
-    }
     if (this.state.backgroundUrl) {
       this.applyBackground(await resolveMediaUrl(this.state.backgroundUrl));
+    }
+    if (this.state.avatarUrl) {
+      this.state.avatarUrl = await resolveMediaUrl(this.state.avatarUrl);
     }
 
     const fpCount = Number(localStorage.getItem(STORAGE_KEYS.FOOTPRINTS) || '0');
@@ -300,6 +300,85 @@ window.LazerApp = {
     if (fpEl) fpEl.textContent = fpCount.toLocaleString('vi-VN');
 
     this.updateUI();
+
+    // Sync avatar, profile, background & music across all browsers/incognito via Firebase
+    if (db) {
+      let firstFirebasePlaylistLoad = true;
+      db.ref('settings/albums').on('value', snap => {
+        if (snap.exists() && Array.isArray(snap.val()) && snap.val().length > 0) {
+          this.state.albums = snap.val().map((alb, aIdx) => {
+            const rawList = Array.isArray(alb.playlist) ? alb.playlist : [];
+            return {
+              id: alb.id || ('album_' + aIdx),
+              name: alb.name || ('Album ' + (aIdx + 1)),
+              playlist: rawList.map(normalizeTrack)
+            };
+          });
+          this.syncActiveAlbum(firstFirebasePlaylistLoad);
+          if (firstFirebasePlaylistLoad) firstFirebasePlaylistLoad = false;
+          this.saveStaticSettings();
+        }
+      }, err => console.warn('[Firebase Sync] albums:', err.message));
+
+      db.ref('settings/currentAlbumId').on('value', snap => {
+        if (snap.exists() && snap.val()) {
+          const id = snap.val();
+          if (this.state.currentAlbumId !== id) {
+            this.state.currentAlbumId = id;
+            this.syncActiveAlbum(false);
+            this.saveStaticSettings();
+          }
+        }
+      }, err => console.warn('[Firebase Sync] currentAlbumId:', err.message));
+
+      db.ref('profile').on('value', async snap => {
+        const d = snap.val();
+        if (!d) return;
+        if (d.name) this.state.username = d.name;
+        if (d.avatar) this.state.avatarUrl = await resolveMediaUrl(d.avatar);
+        this.updateUI();
+        this.saveStaticSettings();
+      }, err => console.warn('[Firebase Sync] profile:', err.message));
+
+      db.ref('settings/backgroundUrl').on('value', async snap => {
+        if (!snap.exists()) return;
+        const url = snap.val() || '';
+        this.state.backgroundUrl = url;
+        this.applyBackground(await resolveMediaUrl(url));
+        this.updateUI();
+        this.saveStaticSettings();
+      }, err => console.warn('[Firebase Sync] backgroundUrl:', err.message));
+
+      db.ref('settings/audioEnabled').on('value', snap => {
+        if (snap.exists()) {
+          const val = !!snap.val();
+          if (this.state.audioEnabled !== val) {
+            this.state.audioEnabled = val;
+            this.applyAudio();
+            this.updateAudioUI();
+            this.saveStaticSettings();
+          }
+        }
+      }, err => console.warn('[Firebase Sync] audioEnabled:', err.message));
+
+      db.ref('settings/audioVolume').on('value', snap => {
+        if (snap.exists()) {
+          this.state.audioVolume = Number(snap.val()) || 80;
+          this.applyAudio();
+          this.updateAudioUI();
+          this.saveStaticSettings();
+        }
+      }, err => console.warn('[Firebase Sync] audioVolume:', err.message));
+
+      db.ref('settings/bgmUrl').on('value', snap => {
+        if (snap.exists()) {
+          this.state.bgmUrl = snap.val() || '';
+          this.updateAudioUI();
+          this.saveStaticSettings();
+        }
+      }, err => console.warn('[Firebase Sync] bgmUrl:', err.message));
+    }
+
     this.trackVisitor();
   },
 
@@ -754,6 +833,16 @@ window.LazerApp = {
     this.state.bgmUrl = url;
     this.saveStaticSettings();
     this.updateAudioUI();
+    if (db) {
+      try {
+        await db.ref('settings/bgmUrl').set(url);
+        alert('Đã ghim & đồng bộ bài hát làm BGM!');
+        return;
+      } catch (e) {
+        alert('Đã lưu local, nhưng lỗi đồng bộ Firebase BGM: ' + e.message);
+        return;
+      }
+    }
     alert('Đã ghim bài hát làm BGM!');
   },
 
@@ -801,6 +890,27 @@ window.LazerApp = {
     this.updateUI();
     this.saveStaticSettings();
 
-    alert('Đã lưu cài đặt thành công!');
+    if (!db) {
+      alert('Đã lưu cục bộ thành công (chưa kết nối Firebase)!');
+      return;
+    }
+
+    const updates = {
+      'settings/backgroundUrl': rawBg,
+      'settings/audioEnabled': this.state.audioEnabled,
+      'settings/audioVolume': this.state.audioVolume,
+      'settings/albums': albumsToSave,
+      'settings/currentAlbumId': this.state.currentAlbumId
+    };
+    if (name) updates['profile/name'] = name;
+    if (avatar) updates['profile/avatar'] = resolvedAvatar;
+
+    try {
+      await db.ref().update(updates);
+      alert('Đã lưu & đồng bộ Avatar, Background và Nhạc thành công!');
+    } catch (e) {
+      console.error('[Firebase Save Error]', e);
+      alert('Đã lưu trên máy này, nhưng chưa đồng bộ được lên Firebase (' + e.message + '). Hãy kiểm tra Quy tắc Firebase cho nhánh settings và profile!');
+    }
   }
 };
