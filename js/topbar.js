@@ -296,7 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
       mpTitle.title = track.name || '';
     }
     if (mpArtist) {
-      mpArtist.textContent = 'Duong Lam';
+      mpArtist.textContent = 'M1h Khanq';
     }
 
     // Cập nhật Lyric cho bài hát mới
@@ -859,8 +859,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } else if (mediaList.length > 1) {
         const countClass = mediaList.length === 2 ? 'grid-count-2' :
-                           mediaList.length === 3 ? 'grid-count-3' :
-                           mediaList.length === 4 ? 'grid-count-4' : 'grid-count-5plus';
+          mediaList.length === 3 ? 'grid-count-3' :
+            mediaList.length === 4 ? 'grid-count-4' : 'grid-count-5plus';
         const displayList = mediaList.slice(0, 4);
         const encodedList = JSON.stringify(mediaList).replace(/"/g, '&quot;');
         const contentStr = escapeHtml(p.content || '');

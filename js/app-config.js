@@ -187,9 +187,9 @@ window.LazerApp = {
   db,
   defaultPlaylist,
   state: {
-    username: 'DLam Uwa Uwa',
+    username: 'Mkhanq',
     avatarUrl: 'https://files.catbox.moe/6797h4.png',
-    backgroundUrl: '',
+    backgroundUrl: './backi.mp4',
     audioEnabled: false,
     audioVolume: 80,
     bgmUrl: '',
@@ -211,7 +211,10 @@ window.LazerApp = {
 
     if (saved.username) this.state.username = saved.username;
     if (saved.avatarUrl) this.state.avatarUrl = saved.avatarUrl;
-    if (typeof saved.backgroundUrl === 'string') this.state.backgroundUrl = saved.backgroundUrl;
+    // Keep the bundled default video when a visitor has no saved background.
+    if (typeof saved.backgroundUrl === 'string' && saved.backgroundUrl.trim()) {
+      this.state.backgroundUrl = saved.backgroundUrl.trim();
+    }
     if (typeof saved.audioEnabled === 'boolean') this.state.audioEnabled = saved.audioEnabled;
     if (saved.audioVolume !== undefined) this.state.audioVolume = Number(saved.audioVolume) || 80;
     if (typeof saved.bgmUrl === 'string') this.state.bgmUrl = saved.bgmUrl;
@@ -286,11 +289,12 @@ window.LazerApp = {
     this.loadStaticSettings();
     this.syncActiveAlbum(false);
 
-    if (this.state.avatarUrl) {
-      this.state.avatarUrl = await resolveMediaUrl(this.state.avatarUrl);
-    }
+    // Apply the default/local background immediately; do not wait for avatar resolution.
     if (this.state.backgroundUrl) {
       this.applyBackground(await resolveMediaUrl(this.state.backgroundUrl));
+    }
+    if (this.state.avatarUrl) {
+      this.state.avatarUrl = await resolveMediaUrl(this.state.avatarUrl);
     }
 
     const fpCount = Number(localStorage.getItem(STORAGE_KEYS.FOOTPRINTS) || '0');
@@ -656,6 +660,19 @@ window.LazerApp = {
       if (img) img.style.display = 'none';
       if (vid) {
         vid.style.display = 'block';
+        // If a previously saved remote background is broken, fall back to the bundled MP4.
+        if (!vid.__fallbackHandlerAttached) {
+          vid.addEventListener('error', () => {
+            if (vid.__currentUrl !== './backi.mp4') {
+              console.warn('[Video] Background failed; using bundled backi.mp4');
+              vid.__currentUrl = './backi.mp4';
+              vid.src = './backi.mp4';
+              vid.load();
+              vid.play().catch(() => { });
+            }
+          });
+          vid.__fallbackHandlerAttached = true;
+        }
         if (vid.__currentUrl !== url) {
           vid.__currentUrl = url;
           vid.src = url;
@@ -756,7 +773,9 @@ window.LazerApp = {
   },
 
   async save(bgUrl, name, avatar, audioEnabled, audioVolume, albumsOrPlaylist, currentAlbumId) {
-    const rawBg = (typeof bgUrl === 'string') ? bgUrl.trim() : '';
+    // Empty background input (for example when saving audio settings) must not erase the default.
+    const requestedBg = (typeof bgUrl === 'string') ? bgUrl.trim() : '';
+    const rawBg = requestedBg || this.state.backgroundUrl || './backi.mp4';
     const resolvedBg = await resolveMediaUrl(rawBg);
     const resolvedAvatar = await resolveMediaUrl(avatar);
 
