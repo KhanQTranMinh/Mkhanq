@@ -187,9 +187,9 @@ window.LazerApp = {
   db,
   defaultPlaylist,
   state: {
-    username: 'DLam Uwa Uwa',
+    username: 'M1h Khanq',
     avatarUrl: 'https://files.catbox.moe/6797h4.png',
-    backgroundUrl: '',
+    backgroundUrl: './backi.mp4',
     audioEnabled: false,
     audioVolume: 80,
     bgmUrl: '',
@@ -211,7 +211,9 @@ window.LazerApp = {
 
     if (saved.username) this.state.username = saved.username;
     if (saved.avatarUrl) this.state.avatarUrl = saved.avatarUrl;
-    if (typeof saved.backgroundUrl === 'string') this.state.backgroundUrl = saved.backgroundUrl;
+    if (typeof saved.backgroundUrl === 'string' && saved.backgroundUrl.trim()) {
+      this.state.backgroundUrl = saved.backgroundUrl.trim();
+    }
     if (typeof saved.audioEnabled === 'boolean') this.state.audioEnabled = saved.audioEnabled;
     if (saved.audioVolume !== undefined) this.state.audioVolume = Number(saved.audioVolume) || 80;
     if (typeof saved.bgmUrl === 'string') this.state.bgmUrl = saved.bgmUrl;

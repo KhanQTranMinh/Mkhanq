@@ -900,7 +900,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <img class="post-avatar" src="${p.avatar || 'https://files.catbox.moe/6797h4.png'}" alt="avt" onerror="this.src='https://files.catbox.moe/6797h4.png'">
             <div class="post-meta">
               <div class="post-author-row">
-                <span class="post-author">${escapeHtml(p.author || 'DLam Uwa Uwa')}</span>
+                <span class="post-author">${escapeHtml(p.author || 'M1h Khanq')}</span>
                 <span class="post-badge">Admin</span>
               </div>
               <span class="post-time">${timeStr}</span>
@@ -941,7 +941,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const posts = getStaticList(key);
     const newPost = {
       id: 'post_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      author: window.LazerApp?.state?.username || 'DLam Uwa Uwa',
+      author: window.LazerApp?.state?.username || 'M1h Khanq',
       avatar: window.LazerApp?.state?.avatarUrl || 'https://files.catbox.moe/6797h4.png',
       content: text,
       mediaUrl: resolvedMediaList[0] || '',
@@ -1282,8 +1282,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentNoteData = {
     title: 'THÔNG TIN & GHI CHÚ',
-    content: 'Chào mừng bạn đến với trang cá nhân của DLam Uwa Uwa!\n\nTại đây lưu trữ âm nhạc, hình ảnh, bài viết và những kỷ niệm đẹp.\nTrang web được thiết kế theo phong cách giao diện osu! lazer hiện đại, tối giản và mượt mà.\n\nChúc bạn có những phút giây thư giãn thật tuyệt vời!',
-    author: 'DLam Uwa Uwa',
+    content: 'Chào mừng bạn đến với trang cá nhân của M1h Khanq!\n\nTại đây lưu trữ âm nhạc, hình ảnh, bài viết và những kỷ niệm đẹp.\nTrang web được thiết kế theo phong cách giao diện osu! lazer hiện đại, tối giản và mượt mà.\n\nChúc bạn có những phút giây thư giãn thật tuyệt vời!',
+    author: 'M1h Khanq',
     updatedAt: Date.now()
   };
 
@@ -1321,7 +1321,7 @@ document.addEventListener('DOMContentLoaded', () => {
       noteDisplayContent.innerHTML = formatPostContent(currentNoteData.content || '');
     }
     if (noteDisplayAuthor) {
-      noteDisplayAuthor.textContent = `— ${currentNoteData.author || 'DLam Uwa Uwa'}`;
+      noteDisplayAuthor.textContent = `— ${currentNoteData.author || 'M1h Khanq'}`;
     }
     if (noteDisplayDate && currentNoteData.updatedAt) {
       const d = new Date(Number(currentNoteData.updatedAt));
@@ -1348,7 +1348,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     currentNoteData.title = newTitle;
     currentNoteData.content = newContent;
-    currentNoteData.author = window.LazerApp?.state?.username || 'DLam Uwa Uwa';
+    currentNoteData.author = window.LazerApp?.state?.username || 'M1h Khanq';
     currentNoteData.updatedAt = Date.now();
 
     const key = window.LAZER_STORAGE_KEYS?.INFO_NOTE || 'lazer_info_note';
