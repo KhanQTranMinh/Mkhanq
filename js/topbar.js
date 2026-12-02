@@ -1036,7 +1036,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function verifyGalleryPasskey() {
     const val = galleryPasskeyInput ? galleryPasskeyInput.value.trim() : '';
-    if (val === 'lamlam123') {
+    if (val === 'Khangbaymau1!') {
       sessionStorage.setItem('lazer_gallery_auth', 'true');
       closeGalleryPasskeyModal();
       openGalleryPanel();

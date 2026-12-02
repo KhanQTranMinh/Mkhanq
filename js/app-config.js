@@ -193,7 +193,7 @@ window.LazerApp = {
     audioEnabled: false,
     audioVolume: 80,
     bgmUrl: '',
-    adminPassword: '00000',
+    adminPassword: '141207',
     playlist: defaultPlaylist,
     albums: [
       {
@@ -587,7 +587,7 @@ window.LazerApp = {
   },
 
   verifyPassword(pwd) {
-    const expected = this.state.adminPassword || '00000';
+    const expected = this.state.adminPassword || '141207';
     return String(pwd || '').trim() === String(expected).trim();
   },
 
