@@ -1883,7 +1883,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ovEl?.classList.remove('open');
   });
 
-  saveBtn?.addEventListener('click', () => {
+  saveBtn?.addEventListener('click', async () => {
     const bg = document.getElementById('inp-bg')?.value.trim() || '';
     const nm = document.getElementById('inp-name')?.value.trim() || '';
     const av = document.getElementById('inp-avatar')?.value.trim() || '';
@@ -1905,19 +1905,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }))
     }));
 
-    window.LazerApp?.save(bg, nm, av, audOn, vol, cleanedAlbums, editingAlbumId);
-
-    // Cập nhật lại UI sau khi lưu
-    setTimeout(() => {
-      if (window.renderAlbumSelect) window.renderAlbumSelect();
-      if (window.renderMusicPlaylist) window.renderMusicPlaylist();
-      const curList = getPlaylist();
-      if (curList.length > 0) {
-        loadTrack(0, false);
-      }
-    }, 200);
-
     ovEl?.classList.remove('open');
+    await window.LazerApp?.save(bg, nm, av, audOn, vol, cleanedAlbums, editingAlbumId);
+
+    // Cập nhật lại UI sau khi lưu & đồng bộ xong
+    if (window.renderAlbumSelect) window.renderAlbumSelect();
+    if (window.renderMusicPlaylist) window.renderMusicPlaylist();
+    const curList = getPlaylist();
+    if (curList.length > 0) {
+      loadTrack(0, false);
+    }
   });
 
   /* ── Visitor IP & Market Analytics Controller (Admin) ────── */

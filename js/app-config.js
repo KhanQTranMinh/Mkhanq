@@ -895,18 +895,22 @@ window.LazerApp = {
       return;
     }
 
-    const updates = {
-      'settings/backgroundUrl': rawBg,
-      'settings/audioEnabled': this.state.audioEnabled,
-      'settings/audioVolume': this.state.audioVolume,
-      'settings/albums': albumsToSave,
-      'settings/currentAlbumId': this.state.currentAlbumId
+    const settingsUpdates = {
+      backgroundUrl: rawBg,
+      audioEnabled: this.state.audioEnabled,
+      audioVolume: this.state.audioVolume,
+      albums: albumsToSave,
+      currentAlbumId: this.state.currentAlbumId
     };
-    if (name) updates['profile/name'] = name;
-    if (avatar) updates['profile/avatar'] = resolvedAvatar;
+    const profileUpdates = {};
+    if (name) profileUpdates.name = name;
+    if (avatar) profileUpdates.avatar = resolvedAvatar;
 
     try {
-      await db.ref().update(updates);
+      await db.ref('settings').update(settingsUpdates);
+      if (Object.keys(profileUpdates).length > 0) {
+        await db.ref('profile').update(profileUpdates);
+      }
       alert('Đã lưu & đồng bộ Avatar, Background và Nhạc thành công!');
     } catch (e) {
       console.error('[Firebase Save Error]', e);
